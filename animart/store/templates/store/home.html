@@ -1,0 +1,173 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ─── HERO ─────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">
+        ✨ New Season, New Arrivals
+      </div>
+      <h1 class="hero-title">
+        Shop Premium.<br>
+        Live <em>Better.</em>
+      </h1>
+      <p class="hero-subtitle">
+        Discover thousands of curated products across electronics, fashion, home décor, and more — all at unbeatable prices.
+      </p>
+      <div class="hero-actions">
+        <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
+          Shop Now →
+        </a>
+        <a href="#featured" class="btn btn-outline-white btn-lg">
+          View Deals
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num">500+</div>
+          <div class="hero-stat-label">Products</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">50K+</div>
+          <div class="hero-stat-label">Happy Customers</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">4.9★</div>
+          <div class="hero-stat-label">Avg Rating</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-card-grid">
+      {% for product in featured_products|slice:":4" %}
+      <a href="{% url 'product_detail' product.slug %}" class="hero-mini-card">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" />
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ─── CATEGORIES ────────────────────────────────── -->
+<section class="section-pad-sm" style="background: var(--surface);">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:28px;">
+      <span class="section-label">Browse By</span>
+      <h2 class="section-title">Shop Categories</h2>
+    </div>
+    <div class="categories-grid">
+      {% for cat in categories %}
+      <a href="{% url 'category' cat.slug %}" class="category-card">
+        <div class="cat-icon">{{ cat.icon }}</div>
+        <div class="cat-name">{{ cat.name }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ─── FEATURED PRODUCTS ─────────────────────────── -->
+<section class="section-pad" id="featured">
+  <div class="container">
+    <div class="section-head" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+      <div>
+        <span class="section-label">Handpicked For You</span>
+        <h2 class="section-title">Featured Products</h2>
+        <p class="section-subtitle">Top-rated products our customers love</p>
+      </div>
+      <a href="{% url 'product_list' %}" class="btn btn-outline">View All →</a>
+    </div>
+
+    <div class="products-grid">
+      {% for product in featured_products %}
+      <div class="product-card">
+        <a href="{% url 'product_detail' product.slug %}" class="product-card-image">
+          <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" />
+          <div class="product-badges">
+            {% if product.is_new %}<span class="badge badge-new">New</span>{% endif %}
+            {% if product.discount_percent > 0 %}<span class="badge badge-sale">-{{ product.discount_percent }}%</span>{% endif %}
+          </div>
+          <a href="{% url 'add_to_cart' product.id %}" class="card-quick-add">+ Add to Cart</a>
+        </a>
+        <div class="product-card-info">
+          <div class="product-category">{{ product.category.name }}</div>
+          <a href="{% url 'product_detail' product.slug %}">
+            <div class="product-name">{{ product.name }}</div>
+          </a>
+          <div class="product-rating">
+            <span class="stars">{% for i in "12345" %}{% if forloop.counter <= product.rating %}⭐{% endif %}{% endfor %}</span>
+            <span class="rating-count">({{ product.review_count }})</span>
+          </div>
+          <div class="product-pricing">
+            <span class="price-current">₹{{ product.price }}</span>
+            {% if product.original_price %}
+            <span class="price-original">₹{{ product.original_price }}</span>
+            {% if product.discount_percent > 0 %}
+            <span class="price-discount">{{ product.discount_percent }}% off</span>
+            {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p style="color:var(--muted);grid-column:1/-1">No featured products yet. <a href="/admin/">Add some in admin →</a></p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ─── PROMO BANNER ──────────────────────────────── -->
+<section style="background:linear-gradient(135deg,#2e4aff,#1a35e0);padding:60px 0;color:white;text-align:center;">
+  <div class="container">
+    <div style="font-size:0.78rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;opacity:0.8;margin-bottom:12px;">Limited Time Offer</div>
+    <h2 style="font-family:'Fraunces',serif;font-size:2.4rem;font-weight:900;letter-spacing:-0.03em;margin-bottom:14px;">Up to 40% Off — This Week Only</h2>
+    <p style="opacity:0.8;font-size:1rem;margin-bottom:32px;">Don't miss our biggest sale of the season. Deals on electronics, fashion, and more.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-outline-white btn-lg">Claim Deals Now →</a>
+  </div>
+</section>
+
+<!-- ─── NEW ARRIVALS ──────────────────────────────── -->
+{% if new_arrivals %}
+<section class="section-pad">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-label">Just Landed</span>
+      <h2 class="section-title">New Arrivals</h2>
+    </div>
+    <div class="products-grid">
+      {% for product in new_arrivals %}
+      <div class="product-card">
+        <a href="{% url 'product_detail' product.slug %}" class="product-card-image">
+          <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" />
+          <div class="product-badges">
+            <span class="badge badge-new">New</span>
+          </div>
+          <a href="{% url 'add_to_cart' product.id %}" class="card-quick-add">+ Add to Cart</a>
+        </a>
+        <div class="product-card-info">
+          <div class="product-category">{{ product.category.name }}</div>
+          <a href="{% url 'product_detail' product.slug %}"><div class="product-name">{{ product.name }}</div></a>
+          <div class="product-rating">
+            <span class="stars">⭐</span>
+            <span class="rating-count">{{ product.rating }} ({{ product.review_count }})</span>
+          </div>
+          <div class="product-pricing">
+            <span class="price-current">₹{{ product.price }}</span>
+            {% if product.original_price %}
+            <span class="price-original">₹{{ product.original_price }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

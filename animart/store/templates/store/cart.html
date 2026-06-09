@@ -1,0 +1,113 @@
+{% extends 'store/base.html' %}
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'home' %}">Home</a><span>›</span><span>Cart</span>
+    </div>
+    <h1>🛒 Shopping Cart</h1>
+    <p>{{ items.count }} item{{ items.count|pluralize }} in your cart</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:80px;">
+  {% if items %}
+  <div class="cart-layout">
+    <!-- Cart Items -->
+    <div>
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Subtotal</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>
+              <div class="cart-product">
+                <div class="cart-product-img">
+                  <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" />
+                </div>
+                <div>
+                  <a href="{% url 'product_detail' item.product.slug %}">
+                    <div class="cart-product-name">{{ item.product.name }}</div>
+                  </a>
+                  <div class="cart-product-cat">{{ item.product.category.name }}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="cart-price">₹{{ item.product.price }}</span></td>
+            <td>
+              <div class="qty-control">
+                <form method="post" action="{% url 'update_cart' item.id %}" style="display:contents;">
+                  {% csrf_token %}
+                  <button type="submit" name="action" value="decrease">−</button>
+                  <span>{{ item.quantity }}</span>
+                  <button type="submit" name="action" value="increase">+</button>
+                </form>
+              </div>
+            </td>
+            <td><span class="cart-price">₹{{ item.subtotal }}</span></td>
+            <td>
+              <form method="post" action="{% url 'update_cart' item.id %}">
+                {% csrf_token %}
+                <button type="submit" name="action" value="remove" class="remove-btn" title="Remove">🗑</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div style="display:flex;justify-content:space-between;margin-top:24px;flex-wrap:wrap;gap:12px;">
+        <a href="{% url 'product_list' %}" class="btn btn-outline">← Continue Shopping</a>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div>
+      <div class="order-summary">
+        <div class="summary-title">Order Summary</div>
+        <div class="summary-row">
+          <span>Subtotal ({{ cart.total_items }} items)</span>
+          <span>₹{{ cart.total_price }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span style="color:var(--green);">{% if cart.total_price >= 999 %}FREE{% else %}₹99{% endif %}</span>
+        </div>
+        <div class="summary-row">
+          <span>Taxes (18% GST)</span>
+          <span>₹{% widthratio cart.total_price 100 18 %}</span>
+        </div>
+        <div class="summary-row total">
+          <span class="order-total-label">Total</span>
+          <span class="amount">₹{{ cart.total_price }}</span>
+        </div>
+        <a href="{% url 'checkout' %}" class="btn btn-primary btn-lg btn-full" style="margin-top:20px;">
+          Proceed to Checkout →
+        </a>
+        <div style="text-align:center;margin-top:14px;font-size:0.8rem;color:var(--muted);">
+          🔒 Secure checkout · SSL encrypted
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty-state" style="padding:120px 20px;">
+    <div class="empty-state-icon">🛒</div>
+    <h3>Your Cart is Empty</h3>
+    <p>Looks like you haven't added anything yet. Start shopping!</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg" style="margin-top:24px;">Browse Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

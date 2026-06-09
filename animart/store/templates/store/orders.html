@@ -1,0 +1,66 @@
+{% extends 'store/base.html' %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'home' %}">Home</a><span>›</span><span>My Orders</span>
+    </div>
+    <h1>📦 My Orders</h1>
+    <p>{{ orders.count }} order{{ orders.count|pluralize }} placed</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:80px;">
+  {% if orders %}
+  <div class="orders-list">
+    {% for order in orders %}
+    <div class="order-card">
+      <div class="order-card-header">
+        <div>
+          <div class="order-number"># {{ order.order_number }}</div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">
+            {{ order.created_at|date:"d M Y, g:i A" }}
+          </div>
+        </div>
+        <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+        <div style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:var(--ink);">
+          ₹{{ order.total_price }}
+        </div>
+      </div>
+      <div class="order-card-body">
+        <div style="display:flex;flex-wrap:wrap;gap:20px;margin-bottom:16px;">
+          {% for item in order.items.all %}
+          <div style="font-size:0.88rem;color:var(--ink3);">
+            <strong style="color:var(--ink);">{{ item.product_name }}</strong>
+            <span style="color:var(--muted);margin-left:4px;">×{{ item.quantity }}</span>
+            <span style="margin-left:6px;font-weight:600;">₹{{ item.subtotal }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div style="font-size:0.82rem;color:var(--muted);">
+            📍 {{ order.shipping_city }}, {{ order.shipping_state }} ·
+            {% if order.payment_method == 'cod' %}🏠 COD
+            {% elif order.payment_method == 'card' %}💳 Card
+            {% else %}📱 UPI{% endif %}
+          </div>
+          <a href="{% url 'order_confirmation' order.order_number %}" class="btn btn-outline btn-sm">
+            View Details →
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:120px 20px;">
+    <div class="empty-state-icon">📦</div>
+    <h3>No Orders Yet</h3>
+    <p>You haven't placed any orders. Start shopping!</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg" style="margin-top:24px;">Browse Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

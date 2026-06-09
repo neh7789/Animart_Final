@@ -1,0 +1,80 @@
+{% extends 'store/base.html' %}
+{% block title %}Order Confirmed – #{{ order.order_number }}{% endblock %}
+{% block trust_bar %}{% endblock %}
+
+{% block content %}
+<div class="confirmation-wrapper">
+  <div class="confirmation-card">
+
+    <div class="confirmation-header">
+      <div class="confirmation-icon">🎉</div>
+      <div class="confirmation-title">Order Confirmed!</div>
+      <p class="confirmation-sub">Thank you, {{ order.shipping_name }}. Your order has been placed successfully.</p>
+    </div>
+
+    <div class="confirmation-body">
+
+      <!-- Meta grid -->
+      <div class="order-meta-grid">
+        <div class="order-meta-item">
+          <div class="order-meta-label">Order Number</div>
+          <div class="order-meta-value">#{{ order.order_number }}</div>
+        </div>
+        <div class="order-meta-item">
+          <div class="order-meta-label">Status</div>
+          <div class="order-meta-value">
+            <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+          </div>
+        </div>
+        <div class="order-meta-item">
+          <div class="order-meta-label">Payment Method</div>
+          <div class="order-meta-value">
+            {% if order.payment_method == 'cod' %}🏠 Cash on Delivery
+            {% elif order.payment_method == 'card' %}💳 Card Payment
+            {% else %}📱 UPI
+            {% endif %}
+          </div>
+        </div>
+        <div class="order-meta-item">
+          <div class="order-meta-label">Order Date</div>
+          <div class="order-meta-value">{{ order.created_at|date:"d M Y, g:i A" }}</div>
+        </div>
+      </div>
+
+      <!-- Shipping address -->
+      <div style="background:var(--surface);border-radius:var(--radius);padding:16px 20px;margin-bottom:24px;">
+        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px;">📦 Shipping To</div>
+        <div style="font-weight:600;color:var(--ink);">{{ order.shipping_name }}</div>
+        <div style="font-size:0.88rem;color:var(--ink3);margin-top:2px;">
+          {{ order.shipping_address }}, {{ order.shipping_city }}, {{ order.shipping_state }} – {{ order.shipping_zip }}
+        </div>
+        <div style="font-size:0.88rem;color:var(--muted);margin-top:2px;">{{ order.shipping_email }} · {{ order.shipping_phone }}</div>
+      </div>
+
+      <!-- Order items -->
+      <ul class="order-items-list">
+        {% for item in order.items.all %}
+        <li class="order-item-row">
+          <div>
+            <div class="order-item-name">{{ item.product_name }}</div>
+            <div class="order-item-qty">Qty: {{ item.quantity }} × ₹{{ item.price }}</div>
+          </div>
+          <span class="order-item-price">₹{{ item.subtotal }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="order-total-row">
+        <span class="order-total-label">Total Paid</span>
+        <span class="order-total-amount">₹{{ order.total_price }}</span>
+      </div>
+
+      <div style="display:flex;gap:14px;margin-top:28px;flex-wrap:wrap;">
+        <a href="{% url 'order_history' %}" class="btn btn-dark btn-lg">📦 My Orders</a>
+        <a href="{% url 'home' %}" class="btn btn-outline btn-lg">← Continue Shopping</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

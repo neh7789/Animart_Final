@@ -1,0 +1,114 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span>›</span>
+      <a href="{% url 'product_list' %}">Products</a>
+      <span>›</span>
+      <a href="{% url 'category' product.category.slug %}">{{ product.category.name }}</a>
+      <span>›</span>
+      <span>{{ product.name }}</span>
+    </div>
+    <h1>{{ product.name }}</h1>
+  </div>
+</div>
+
+<div class="container section-pad">
+
+  <div class="product-detail-grid">
+    <!-- ─── IMAGE ──────────────────────────────── -->
+    <div class="product-detail-image">
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" />
+    </div>
+
+    <!-- ─── INFO ───────────────────────────────── -->
+    <div class="product-detail-info">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <span style="font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);">
+          {{ product.category.icon }} {{ product.category.name }}
+        </span>
+        {% if product.is_new %}<span class="badge badge-new">New Arrival</span>{% endif %}
+      </div>
+
+      <h1 class="product-detail-title">{{ product.name }}</h1>
+
+      <div class="product-rating" style="margin-bottom:20px;">
+        <span class="stars" style="font-size:1rem;">⭐ {{ product.rating }}</span>
+        <span class="rating-count" style="font-size:0.9rem;">({{ product.review_count }} reviews)</span>
+      </div>
+
+      <div class="product-detail-price">
+        <span class="detail-price">₹{{ product.price }}</span>
+        {% if product.original_price %}
+        <span class="price-original" style="font-size:1.1rem;">₹{{ product.original_price }}</span>
+        {% if product.discount_percent > 0 %}
+        <span class="price-discount" style="font-size:0.85rem;padding:4px 10px;">{{ product.discount_percent }}% OFF</span>
+        {% endif %}
+        {% endif %}
+      </div>
+
+      {% if product.in_stock %}
+      <span class="stock-badge in-stock">✓ In Stock ({{ product.stock }} available)</span>
+      {% else %}
+      <span class="stock-badge out-stock">✕ Out of Stock</span>
+      {% endif %}
+
+      <p style="color:var(--ink3);font-size:0.95rem;line-height:1.7;margin:24px 0;">{{ product.description }}</p>
+
+      {% if product.in_stock %}
+      <a href="{% url 'add_to_cart' product.id %}" class="btn btn-dark btn-lg" style="margin-bottom:12px;width:fit-content;">
+        🛒 Add to Cart
+      </a>
+      <a href="{% url 'checkout' %}" class="btn btn-primary btn-lg" style="width:fit-content;">
+        ⚡ Buy Now
+      </a>
+      {% else %}
+      <button class="btn btn-outline btn-lg" disabled style="opacity:0.5;cursor:not-allowed;">Out of Stock</button>
+      {% endif %}
+
+      <ul class="product-meta-list" style="margin-top:32px;">
+        <li><strong>Category</strong> {{ product.category.name }}</li>
+        <li><strong>Rating</strong> {{ product.rating }} / 5 ({{ product.review_count }} reviews)</li>
+        <li><strong>Stock</strong> {{ product.stock }} units</li>
+        <li><strong>Delivery</strong> 3–5 business days</li>
+        <li><strong>Return Policy</strong> 30-day easy returns</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ─── RELATED PRODUCTS ───────────────────── -->
+  {% if related_products %}
+  <div class="related-section">
+    <div class="section-head">
+      <span class="section-label">You May Also Like</span>
+      <h2 class="section-title">Related Products</h2>
+    </div>
+    <div class="products-grid">
+      {% for rp in related_products %}
+      <div class="product-card">
+        <a href="{% url 'product_detail' rp.slug %}" class="product-card-image">
+          <img src="{{ rp.image_url }}" alt="{{ rp.name }}" loading="lazy" />
+          <div class="product-badges">
+            {% if rp.is_new %}<span class="badge badge-new">New</span>{% endif %}
+          </div>
+          <a href="{% url 'add_to_cart' rp.id %}" class="card-quick-add">+ Add to Cart</a>
+        </a>
+        <div class="product-card-info">
+          <div class="product-category">{{ rp.category.name }}</div>
+          <a href="{% url 'product_detail' rp.slug %}"><div class="product-name">{{ rp.name }}</div></a>
+          <div class="product-pricing">
+            <span class="price-current">₹{{ rp.price }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

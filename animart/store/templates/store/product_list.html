@@ -1,0 +1,120 @@
+{% extends 'store/base.html' %}
+{% block title %}{% if query %}Search: {{ query }}{% elif category %}{{ category.name }}{% else %}All Products{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span>›</span>
+      <span>{% if category %}{{ category.name }}{% elif query %}Search Results{% else %}All Products{% endif %}</span>
+    </div>
+    <h1>{% if category %}{{ category.icon }} {{ category.name }}{% elif query %}Results for "{{ query }}"{% else %}All Products{% endif %}</h1>
+    <p>{{ total_count }} product{{ total_count|pluralize }} found</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:80px;">
+  <div class="product-list-layout">
+
+    <!-- ─── SIDEBAR ──────────────────────────────── -->
+    <aside class="sidebar">
+      <form method="get" id="filter-form">
+        {% if query %}<input type="hidden" name="q" value="{{ query }}" />{% endif %}
+
+        <div class="sidebar-title">Categories</div>
+        <div class="filter-group">
+          <label>
+            <input type="radio" name="category" value=""
+              {% if not current_category %}checked{% endif %}
+              onchange="this.form.submit()" />
+            All Categories
+          </label>
+          {% for cat in categories %}
+          <label>
+            <input type="radio" name="category" value="{{ cat.slug }}"
+              {% if current_category == cat.slug %}checked{% endif %}
+              onchange="this.form.submit()" />
+            {{ cat.icon }} {{ cat.name }}
+          </label>
+          {% endfor %}
+        </div>
+
+        <div class="sidebar-title">Price Range</div>
+        <div class="filter-group">
+          <div class="price-inputs">
+            <input type="number" name="min_price" placeholder="Min ₹"
+              value="{{ min_price }}" min="0" class="form-input" />
+            <input type="number" name="max_price" placeholder="Max ₹"
+              value="{{ max_price }}" min="0" class="form-input" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm btn-full" style="margin-top:12px;">Apply</button>
+        </div>
+
+        {% if query or current_category or min_price or max_price %}
+        <a href="{% url 'product_list' %}" class="btn btn-outline btn-sm btn-full">Clear Filters ✕</a>
+        {% endif %}
+      </form>
+    </aside>
+
+    <!-- ─── PRODUCT GRID ──────────────────────────── -->
+    <div>
+      <div class="toolbar">
+        <span class="toolbar-info">
+          Showing <strong>{{ total_count }}</strong> product{{ total_count|pluralize }}
+        </span>
+        <select id="sort-select" class="sort-select">
+          <option value="newest"     {% if current_sort == 'newest' %}selected{% endif %}>Newest First</option>
+          <option value="price_asc"  {% if current_sort == 'price_asc' %}selected{% endif %}>Price: Low → High</option>
+          <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price: High → Low</option>
+          <option value="rating"     {% if current_sort == 'rating' %}selected{% endif %}>Top Rated</option>
+          <option value="name"       {% if current_sort == 'name' %}selected{% endif %}>Name A–Z</option>
+        </select>
+      </div>
+
+      {% if products %}
+      <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card">
+          <a href="{% url 'product_detail' product.slug %}" class="product-card-image">
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" />
+            <div class="product-badges">
+              {% if product.is_new %}<span class="badge badge-new">New</span>{% endif %}
+              {% if product.discount_percent > 0 %}<span class="badge badge-sale">-{{ product.discount_percent }}%</span>{% endif %}
+            </div>
+            <a href="{% url 'add_to_cart' product.id %}" class="card-quick-add">+ Add to Cart</a>
+          </a>
+          <div class="product-card-info">
+            <div class="product-category">{{ product.category.name }}</div>
+            <a href="{% url 'product_detail' product.slug %}">
+              <div class="product-name">{{ product.name }}</div>
+            </a>
+            <div class="product-rating">
+              <span class="stars">⭐</span>
+              <span class="rating-count">{{ product.rating }} ({{ product.review_count }})</span>
+            </div>
+            <div class="product-pricing">
+              <span class="price-current">₹{{ product.price }}</span>
+              {% if product.original_price %}
+              <span class="price-original">₹{{ product.original_price }}</span>
+              {% if product.discount_percent > 0 %}
+              <span class="price-discount">{{ product.discount_percent }}% off</span>
+              {% endif %}
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <h3>No Products Found</h3>
+        <p>Try adjusting your filters or search term.</p>
+        <a href="{% url 'product_list' %}" class="btn btn-primary" style="margin-top:16px;">Browse All Products</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
